@@ -8,6 +8,7 @@ use serde::{ Serialize, Deserialize };
 #[derive(Serialize, Deserialize, Debug)]
 pub enum ServerMessage {
     World(Columns),
+    Messages(Vec<Box<ServerMessage>>),
     InitialData {
         entity: hecs::Entity,
     },
@@ -33,10 +34,9 @@ pub enum ServerMessage {
 
 #[derive(Serialize, Deserialize, Debug)]
 pub enum ClientMessage {
+    Messages(Vec<Box<ClientMessage>>),
     Movement {
         movement: MovementState,
-        // TODO do not send timestamp
-        timestamp: u128,
     },
     Disconnect,
 }
