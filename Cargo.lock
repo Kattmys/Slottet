@@ -646,6 +646,7 @@ dependencies = [
  "common",
  "glam",
  "hecs",
+ "macroquad",
  "rand",
  "renet",
  "renet_netcode",

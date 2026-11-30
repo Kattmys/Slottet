@@ -6,6 +6,7 @@ use crate::texture::TextureManager;
 use crate::keybinds::{ Event, KeyMap, load_keymap };
 use common::map::{ Map, Tile, FrontTile, BackTile };
 use common::components::ENTITY_SPRITE_SIZE;
+use common::components::collider::{ HitBox, HurtBox };
 use common::{
     LATENCY,
     Result,
@@ -110,6 +111,10 @@ impl Client {
         loop {
             let delta = Duration::from_secs_f32(get_frame_time());
 
+            if is_key_down(KeyCode::Escape) {
+                macroquad::miniquad::window::order_quit();
+            }
+            
             self.update(delta).await;
 
             if is_quit_requested() {
@@ -269,7 +274,9 @@ impl Client {
                 update_components!(self.world.write().unwrap(), columns, [
                     Player,
                     MovementState,
-                    Health
+                    Health,
+                    HitBox,
+                    HurtBox
                 ]);
                 // handled separately:
                 //     Transform

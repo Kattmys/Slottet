@@ -8,15 +8,33 @@ pub struct Health {
     max: u16,
     regen_cooldown: u128,
     regen_per_second: u16,
+    invulnerability: u128,
     last_hurt: u128,
     last_healed: u128,
 }
 
 impl Health {
+    /// Applies damage unless still invulnerable from the last hit.
+    /// Returns whether the damage was applied.
     #[inline]
-    pub fn hurt(&mut self, amount: u16) {
+    pub fn hurt(&mut self, amount: u16) -> bool {
+        let now = utils::epoch_time_millis();
+        if self.is_invulnerable_at(now) {
+            return false;
+        }
         self.points = self.points.saturating_sub(amount);
-        self.last_hurt = utils::epoch_time_millis();
+        self.last_hurt = now;
+        true
+    }
+
+    #[inline]
+    pub fn is_invulnerable(&self) -> bool {
+        self.is_invulnerable_at(utils::epoch_time_millis())
+    }
+
+    #[inline]
+    fn is_invulnerable_at(&self, now: u128) -> bool {
+        now < self.last_hurt + self.invulnerability
     }
 
     #[inline]
@@ -65,7 +83,8 @@ impl Default for Health {
             max: 256,
             regen_cooldown: 2_000,
             regen_per_second: 35,
-            last_hurt: now,
+            invulnerability: 500,
+            last_hurt: 0,
             last_healed: now,
         }
     }

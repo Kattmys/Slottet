@@ -1,4 +1,5 @@
 use crate::components::{ Transform, MovementState, Inventory, Health };
+use crate::components::collider::HitBox;
 use serde::{ Deserialize, Serialize };
 
 pub const ENTITY_SPRITE_SIZE: f32 = 0.6;
@@ -13,4 +14,5 @@ pub struct PlayerBundle {
     pub movement_state: MovementState,
     pub inventory: Inventory,
     pub health: Health,
+    pub hitbox: HitBox,
 }

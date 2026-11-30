@@ -1,5 +1,6 @@
 use common::utils::{ Counter, CounterType };
 use common::map::Map;
+use common::components::collider::{ Collider, HitBox, HurtBox };
 use common::{
     Result,
     LATENCY,
@@ -13,13 +14,13 @@ use common::{
 
 use crate::map;
 
+use macroquad::math::{ vec2, Vec2, Rect };
 use std::time::Duration;
 use std::collections::HashMap;
 use std::sync::Arc;
 use tokio::sync::RwLock;
 use renet::{ ClientId, RenetServer, DefaultChannel, ServerEvent };
 use renet_netcode::NetcodeServerTransport;
-use glam::{ vec2, Vec2 };
 use bimap::BiMap;
 
 // TODO replace with tokio timer
@@ -95,7 +96,12 @@ impl Server {
             if send_column_counter.step(1) == 0 {
                 messages.push(self.get_column_msg(column_counter.step(1)).await);
             }
-            
+
+            {
+                let mut world = self.world.write().await;
+                systems::update_combat(&mut world);
+            }
+
             // self.send_map().await;
 
             self.handle_network(delta, messages).await.expect("network error");
@@ -175,6 +181,8 @@ impl Server {
             // TODO do not send everyone's inventory to everyone
             3 => columns!(world, [Inventory]),
             4 => columns!(world, [Health]),
+            5 => columns!(world, [HitBox]),
+            6 => columns!(world, [HurtBox]),
             _ => unreachable!()
         };
         ServerMessage::World(columns)
@@ -206,7 +214,7 @@ impl Server {
                 };
 
                 self.server.broadcast_message(
-                    DefaultChannel::ReliableUnordered,
+                    DefaultChannel::ReliableOrdered,
                     serialize(vec![packet]).unwrap(),
                 );
 
@@ -243,6 +251,14 @@ impl Server {
                     max_size: DEFAULT_MAX_INVENTORY_SIZE,
                 },
                 health: Health::default(),
+                hitbox: HitBox {
+                    body: Collider::Rect(Rect {
+                        x: -(ENTITY_SPRITE_SIZE / 2.),
+                        y: -(ENTITY_SPRITE_SIZE / 2.),
+                        w:  (ENTITY_SPRITE_SIZE / 2.),
+                        h:  (ENTITY_SPRITE_SIZE / 2.),
+                    })
+                }
             })
         };
 

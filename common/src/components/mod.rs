@@ -12,3 +12,5 @@ pub use items::{ Item, ItemType, Inventory };
 
 mod health;
 pub use health::Health;
+
+pub mod collider;

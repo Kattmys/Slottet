@@ -52,6 +52,8 @@ pub struct Columns {
     pub MovementState: Column<components::MovementState>,
     pub Inventory: Column<components::Inventory>,
     pub Health: Column<components::Health>,
+    pub HitBox: Column<components::collider::HitBox>,
+    pub HurtBox: Column<components::collider::HurtBox>,
 }
 
 pub const NUM_COLUMNS: u64 = 5;
